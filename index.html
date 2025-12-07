@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR tiba | التوظيف</title>
+  <link rel="icon" href="https://fav.farm/💼" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            dark: {
+              bg: '#0f172a',
+              card: '#1e293b',
+              border: '#334155',
+              text: '#f8fafc',
+              subtext: '#94a3b8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Fonts: Cairo -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet">
+  
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-[#f8f9fd] text-gray-800 dark:bg-dark-bg dark:text-dark-text h-screen overflow-hidden transition-colors duration-300">
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18.2.0?dev';
+    import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client?dev';
+    import { 
+      Users, Briefcase, CheckCircle, Search, Filter, Plus, 
+      MoreHorizontal, Calendar, Star, Trash2, Edit, LayoutGrid, 
+      List, Bell, LogOut, CheckSquare, Moon, Sun, Download,
+      Phone, Mail, FileText, AlertCircle, Settings, Upload, Database, Save
+    } from 'https://esm.sh/lucide-react@0.292.0?dev';
+
+    // --- Constants ---
+    
+    const COLUMNS = [
+      { id: 'applied', title: 'فرز السير الذاتية', color: 'bg-gray-50 dark:bg-slate-800/50 border-gray-100 dark:border-slate-700' },
+      { id: 'interview', title: 'المقابلات', color: 'bg-blue-50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-800/30' },
+      { id: 'offer', title: 'العروض الوظيفية', color: 'bg-green-50 dark:bg-green-900/10 border-green-100 dark:border-green-800/30' },
+      { id: 'rejected', title: 'مرفوض', color: 'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-800/30' },
+    ];
+
+    const PRIORITIES = {
+      urgent: { label: 'عاجل', color: 'text-red-600 bg-red-100 dark:bg-red-900/40 dark:text-red-300' },
+      medium: { label: 'متوسط', color: 'text-orange-600 bg-orange-100 dark:bg-orange-900/40 dark:text-orange-300' },
+      normal: { label: 'عادي', color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300' }
+    };
+
+    const generateId = () => Math.random().toString(36).substr(2, 9);
+    const saveToStorage = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+    const getFromStorage = (key, initial) => {
+      try { return JSON.parse(localStorage.getItem(key)) || initial; } catch { return initial; }
+    };
+
+    // --- Components ---
+
+    const LoginScreen = ({ onLogin, companyName }) => {
+      const [name, setName] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (name.trim()) onLogin(name);
+      };
+
+      return (
+        <div className="fixed inset-0 bg-gray-50 dark:bg-dark-bg flex items-center justify-center z-50 p-4 transition-colors duration-300">
+          <div className="bg-white dark:bg-dark-card p-8 rounded-3xl shadow-xl w-full max-w-md text-center animate-fade-in border border-gray-100 dark:border-dark-border">
+             <div className="w-20 h-20 bg-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-indigo-200 dark:shadow-none">
+                <LayoutGrid className="text-white" size={40} />
+             </div>
+             <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2 font-sans">{companyName}</h1>
+             <p className="text-gray-500 dark:text-gray-400 mb-8">نظام التوظيف</p>
+             
+             <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="text-right">
+                   <label className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5 block">الاسم</label>
+                   <input 
+                      type="text" 
+                      value={name}
+                      onChange={e => setName(e.target.value)}
+                      placeholder="أدخل اسمك للدخول..."
+                      className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-slate-600 dark:bg-slate-800 dark:text-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900 outline-none transition-all bg-gray-50 focus:bg-white"
+                      required
+                   />
+                </div>
+                <button type="submit" className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-200 dark:shadow-none active:scale-95">
+                   تسجيل الدخول
+                </button>
+             </form>
+          </div>
+        </div>
+      );
+    };
+
+    const StatCard = ({ icon: Icon, label, value, colorClass, iconBg }) => (
+       <div className="bg-white dark:bg-dark-card p-4 rounded-2xl border border-gray-100 dark:border-slate-700 flex items-center justify-between shadow-sm min-w-[200px] flex-1 hover:shadow-md transition-shadow">
+          <div className={`p-3 rounded-xl ${iconBg} ${colorClass}`}>
+             <Icon size={24} />
+          </div>
+          <div className="text-left">
+             <p className="text-gray-400 text-xs font-medium mb-1">{label}</p>
+             <h3 className="text-2xl font-bold text-gray-800 dark:text-white">{value}</h3>
+          </div>
+       </div>
+    );
+
+    const CandidateCard = ({ candidate, onDragStart, onEdit, onNextStage }) => {
+      const isOfferOrRejected = candidate.status === 'offer' || candidate.status === 'rejected';
+      const priorityInfo = PRIORITIES[candidate.priority || 'normal'];
+
+      return (
+        <div 
+           draggable 
+           onDragStart={(e) => onDragStart(e, candidate.id)}
+           onClick={() => onEdit(candidate)}
+           className="bg-white dark:bg-dark-card p-4 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md dark:hover:border-indigo-500/30 transition-all cursor-grab active:cursor-grabbing group relative mb-3"
+        >
+           {/* Header */}
+           <div className="flex justify-between items-start mb-3">
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${priorityInfo.color}`}>
+                  {priorityInfo.label}
+              </span>
+              <div className="text-right">
+                 <h4 className="font-bold text-gray-900 dark:text-white text-sm">{candidate.name}</h4>
+                 <p className="text-indigo-500 dark:text-indigo-400 text-xs font-medium mt-1">{candidate.role}</p>
+              </div>
+           </div>
+
+           {/* Details */}
+           <div className="flex flex-col gap-1.5 mb-4 border-b border-gray-50 dark:border-slate-700 pb-3">
+              <div className="flex items-center justify-end gap-2 text-gray-500 dark:text-gray-400 text-[11px]">
+                 <span>{candidate.experience}</span>
+                 <Briefcase size={12} />
+              </div>
+              <div className="flex items-center justify-end gap-2 text-gray-400 dark:text-gray-500 text-[11px]">
+                 <span dir="ltr">{new Date(candidate.createdAt).toLocaleDateString('ar-EG')}</span>
+                 <Calendar size={12} />
+              </div>
+              {(candidate.email || candidate.phone) && (
+                 <div className="flex gap-2 justify-end mt-1">
+                    {candidate.email && <Mail size={12} className="text-gray-400 hover:text-indigo-500" />}
+                    {candidate.phone && <Phone size={12} className="text-gray-400 hover:text-green-500" />}
+                    {candidate.notes && <FileText size={12} className="text-gray-400 hover:text-orange-500" />}
+                 </div>
+              )}
+           </div>
+
+           {/* Footer */}
+           <div className="flex justify-between items-center" onClick={e => e.stopPropagation()}>
+              {!isOfferOrRejected ? (
+                 <button 
+                    onClick={() => onNextStage(candidate)}
+                    className="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-lg text-[10px] font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors"
+                 >
+                    نقل للمرحلة التالية
+                 </button>
+              ) : <span></span>}
+              
+              <div className="flex items-center gap-1 text-amber-400 font-bold text-xs bg-amber-50 dark:bg-amber-900/10 px-2 py-1 rounded-md">
+                 <span>{candidate.score || 0}</span>
+                 <Star size={12} fill="currentColor" />
+              </div>
+           </div>
+        </div>
+      );
+    };
+
+    const Modal = ({ isOpen, onClose, title, children }) => {
+       if(!isOpen) return null;
+       return (
+         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
+            <div className="bg-white dark:bg-dark-card w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-gray-100 dark:border-slate-700">
+               <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-700 flex justify-between items-center bg-gray-50 dark:bg-slate-800">
+                  <h2 className="text-lg font-bold text-gray-800 dark:text-white">{title}</h2>
+                  <button onClick={onClose} className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-500 transition-colors"><Plus className="rotate-45" size={24} /></button>
+               </div>
+               <div className="p-6 overflow-y-auto custom-scrollbar">
+                  {children}
+               </div>
+            </div>
+         </div>
+       );
+    };
+
+    const SettingsModal = ({ isOpen, onClose, onBackup, onRestore, companyName, setCompanyName }) => {
+       const fileInputRef = useRef(null);
+
+       if(!isOpen) return null;
+
+       return (
+          <Modal isOpen={isOpen} onClose={onClose} title="إعدادات النظام">
+             <div className="space-y-8">
+                {/* Company Name */}
+                <div className="space-y-3">
+                   <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                      <Settings size={18} className="text-indigo-500" /> إعدادات عامة
+                   </h3>
+                   <div className="bg-gray-50 dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-slate-700">
+                      <label className="text-xs font-bold text-gray-600 dark:text-gray-400 mb-2 block">اسم الشركة (يظهر في التقارير)</label>
+                      <div className="flex gap-2">
+                        <input 
+                           value={companyName}
+                           onChange={(e) => setCompanyName(e.target.value)}
+                           className="flex-1 px-4 py-2 border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                        />
+                      </div>
+                   </div>
+                </div>
+
+                {/* Backup & Restore */}
+                <div className="space-y-3">
+                   <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                      <Database size={18} className="text-indigo-500" /> النسخ الاحتياطي والاستعادة
+                   </h3>
+                   <div className="bg-indigo-50 dark:bg-slate-800 p-4 rounded-xl border border-indigo-100 dark:border-slate-700 space-y-4">
+                      <div className="flex items-center justify-between">
+                         <div>
+                            <p className="text-sm font-bold text-gray-800 dark:text-white">تحميل نسخة (Backup)</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">قم بتصدير قاعدة البيانات كاملة (JSON) لحفظها بأمان.</p>
+                         </div>
+                         <button onClick={onBackup} className="bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-slate-600 px-4 py-2 rounded-lg text-sm font-bold hover:shadow-md transition-all flex items-center gap-2">
+                            <Download size={16} /> تحميل
+                         </button>
+                      </div>
+                      
+                      <div className="h-px bg-indigo-100 dark:bg-slate-700 w-full"></div>
+
+                      <div className="flex items-center justify-between">
+                         <div>
+                            <p className="text-sm font-bold text-gray-800 dark:text-white">استعادة (Restore)</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">استرجاع البيانات من ملف نسخة احتياطية سابق.</p>
+                         </div>
+                         <div>
+                            <input 
+                               type="file" 
+                               ref={fileInputRef}
+                               onChange={onRestore}
+                               accept=".json"
+                               className="hidden" 
+                            />
+                            <button onClick={() => fileInputRef.current?.click()} className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 transition-all flex items-center gap-2 shadow-lg shadow-indigo-200 dark:shadow-none">
+                               <Upload size={16} /> استعادة
+                            </button>
+                         </div>
+                      </div>
+                   </div>
+                </div>
+             </div>
+          </Modal>
+       );
+    };
+
+    // --- Main App ---
+
+    const App = () => {
+      // Auth State
+      const [user, setUser] = useState(() => localStorage.getItem('user_name'));
+      
+      // Data State
+      const [candidates, setCandidates] = useState([]);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [isModalOpen, setIsModalOpen] = useState(false);
+      const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+      const [editingCandidate, setEditingCandidate] = useState(null);
+      const [companyName, setCompanyName] = useState(() => localStorage.getItem('company_name') || 'HR tiba');
+      const [darkMode, setDarkMode] = useState(() => {
+         return localStorage.getItem('theme') === 'dark' || 
+                (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      });
+      const [filterPriority, setFilterPriority] = useState('all');
+
+      // Initialization
+      useEffect(() => {
+        const saved = getFromStorage('candidates', [
+          { id: '1', name: 'ليلى حسن', role: 'مصمم جرافيك', experience: '3 سنوات', email: 'laila@ex.com', phone: '0100200300', status: 'applied', priority: 'medium', score: 85, createdAt: Date.now(), notes: '' },
+          { id: '2', name: 'كريم عادل', role: 'مسوق رقمي', experience: '2 سنوات', email: 'karim@ex.com', phone: '0120000000', status: 'applied', priority: 'normal', score: 78, createdAt: Date.now() - 86400000, notes: '' },
+          { id: '3', name: 'ياسر كمال', role: 'مهندس برمجيات', experience: '5 سنوات', email: 'yasser@dev.com', phone: '0111222333', status: 'interview', priority: 'urgent', score: 92, createdAt: Date.now() - 172800000, notes: 'مرشح قوي جدا' },
+        ]);
+        setCandidates(saved);
+      }, []);
+
+      useEffect(() => { saveToStorage('candidates', candidates); }, [candidates]);
+      
+      useEffect(() => { localStorage.setItem('company_name', companyName); }, [companyName]);
+      
+      useEffect(() => {
+         if (darkMode) {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+         } else {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+         }
+      }, [darkMode]);
+
+      // Logic
+      const handleLogin = (username) => {
+         localStorage.setItem('user_name', username);
+         setUser(username);
+      };
+
+      const handleLogout = () => {
+         localStorage.removeItem('user_name');
+         setUser(null);
+      };
+
+      const handleSave = (e) => {
+         e.preventDefault();
+         const formData = new FormData(e.target);
+         const data = Object.fromEntries(formData);
+         
+         const base = editingCandidate || { id: generateId(), createdAt: Date.now(), status: 'applied' };
+         // Merge base, existing data, and form data
+         const updated = { 
+            ...base, 
+            ...data,
+            score: Number(data.score) || 0 
+         };
+
+         if(editingCandidate) {
+            setCandidates(prev => prev.map(c => c.id === updated.id ? updated : c));
+         } else {
+            setCandidates(prev => [updated, ...prev]);
+         }
+         setIsModalOpen(false);
+         setEditingCandidate(null);
+      };
+      
+      const handleDelete = () => {
+         if (editingCandidate && confirm('هل أنت متأكد من حذف هذا المرشح؟')) {
+            setCandidates(prev => prev.filter(c => c.id !== editingCandidate.id));
+            setIsModalOpen(false);
+            setEditingCandidate(null);
+         }
+      };
+
+      const moveNextStage = (candidate) => {
+         const stages = ['applied', 'interview', 'offer'];
+         const idx = stages.indexOf(candidate.status);
+         if (idx !== -1 && idx < stages.length - 1) {
+            const next = stages[idx + 1];
+            setCandidates(prev => prev.map(c => c.id === candidate.id ? { ...c, status: next } : c));
+         }
+      };
+
+      const exportToCSV = () => {
+         const headers = ['الاسم', 'الوظيفة', 'البريد الإلكتروني', 'الهاتف', 'الحالة', 'الأولوية', 'التقييم', 'الخبرة', 'تاريخ الإضافة', 'ملاحظات'];
+         const rows = candidates.map(c => [
+            c.name, c.role, c.email, c.phone, c.status, c.priority, c.score, c.experience, new Date(c.createdAt).toLocaleDateString(), c.notes
+         ]);
+         
+         const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.join(",")).join("\n");
+         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+         const link = document.createElement("a");
+         link.href = URL.createObjectURL(blob);
+         link.download = `candidates_${companyName.replace(/\s/g, '_')}.csv`;
+         link.click();
+      };
+      
+      // Backup & Restore Logic
+      const handleBackup = () => {
+         const data = JSON.stringify(candidates, null, 2);
+         const blob = new Blob([data], { type: 'application/json' });
+         const url = URL.createObjectURL(blob);
+         const link = document.createElement('a');
+         link.href = url;
+         link.download = `${companyName.replace(/\s/g, '_')}_backup_${new Date().toISOString().slice(0,10)}.json`;
+         document.body.appendChild(link);
+         link.click();
+         document.body.removeChild(link);
+      };
+
+      const handleRestore = (e) => {
+         const file = e.target.files[0];
+         if (!file) return;
+         
+         const reader = new FileReader();
+         reader.onload = (event) => {
+            try {
+               const data = JSON.parse(event.target.result);
+               if (Array.isArray(data)) {
+                  if(confirm(`سيتم استبدال البيانات الحالية بـ ${data.length} سجل. هل أنت متأكد؟`)) {
+                     setCandidates(data);
+                     alert('تم استعادة البيانات بنجاح!');
+                     setIsSettingsOpen(false);
+                  }
+               } else {
+                  alert('الملف المختار غير صالح (يجب أن يكون ملف JSON يحتوي على قائمة مرشحين).');
+               }
+            } catch (err) {
+               console.error(err);
+               alert('حدث خطأ أثناء قراءة الملف. تأكد أنه ملف JSON صالح.');
+            }
+         };
+         reader.readAsText(file);
+         // Reset input
+         e.target.value = '';
+      };
+
+      // Drag & Drop
+      const onDragStart = (e, id) => {
+         e.dataTransfer.setData('id', id);
+      };
+
+      const onDrop = (e, status) => {
+         const id = e.dataTransfer.getData('id');
+         if(id) {
+            setCandidates(prev => prev.map(c => c.id === id ? { ...c, status } : c));
+         }
+      };
+
+      const filtered = candidates.filter(c => 
+         (c.name.includes(searchQuery) || c.role.includes(searchQuery)) &&
+         (filterPriority === 'all' || c.priority === filterPriority)
+      );
+
+      const stats = {
+         total: candidates.length,
+         interviews: candidates.filter(c => c.status === 'interview').length,
+         offers: candidates.filter(c => c.status === 'offer').length
+      };
+
+      if (!user) return <LoginScreen onLogin={handleLogin} companyName={companyName} />;
+
+      return (
+         <div className="flex flex-col h-screen font-sans overflow-hidden transition-colors duration-300">
+            {/* Top Bar */}
+            <header className="bg-white dark:bg-dark-card px-6 py-4 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between shrink-0 transition-colors duration-300">
+               <div className="flex items-center gap-4 w-full md:w-auto flex-1">
+                  <button onClick={() => { setEditingCandidate(null); setIsModalOpen(true); }} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-indigo-200 dark:shadow-none transition-transform active:scale-95 shrink-0">
+                     <Plus size={18} /> <span className="hidden sm:inline">إضافة مرشح</span>
+                  </button>
+                  
+                  {/* Filter Priority */}
+                  <div className="relative hidden md:block">
+                     <select 
+                        value={filterPriority}
+                        onChange={(e) => setFilterPriority(e.target.value)}
+                        className="appearance-none bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-300 py-2.5 px-4 pr-8 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-bold cursor-pointer"
+                     >
+                        <option value="all">كل الأولويات</option>
+                        <option value="urgent">عاجل</option>
+                        <option value="medium">متوسط</option>
+                        <option value="normal">عادي</option>
+                     </select>
+                     <Filter className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={16} />
+                  </div>
+
+                  <div className="relative flex-1 max-w-xs hidden sm:block">
+                     <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                     <input 
+                        type="text" 
+                        placeholder="بحث سريع..." 
+                        className="w-full bg-gray-50 dark:bg-slate-800 border-none rounded-xl py-2.5 pr-10 pl-4 text-sm focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none transition-all placeholder-gray-400"
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                     />
+                  </div>
+               </div>
+
+               <div className="flex items-center justify-center gap-2 w-auto mx-4">
+                  <h1 className="text-2xl font-black text-indigo-600 dark:text-indigo-400 tracking-tighter truncate max-w-[200px]">{companyName}</h1>
+               </div>
+
+               <div className="flex items-center justify-end gap-3 w-auto flex-1">
+                  <button onClick={exportToCSV} className="p-2.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-700 rounded-xl transition-colors" title="تصدير لملف Excel">
+                     <Download size={20} />
+                  </button>
+                  <button onClick={() => setDarkMode(!darkMode)} className="p-2.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                     {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+                  </button>
+                  <button onClick={() => setIsSettingsOpen(true)} className="p-2.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-700 rounded-xl transition-colors" title="إعدادات النظام">
+                     <Settings size={20} />
+                  </button>
+                  <div className="h-8 w-px bg-gray-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
+                  <div className="flex items-center gap-3 cursor-pointer group" onClick={handleLogout}>
+                     <div className="text-left hidden md:block">
+                        <p className="text-sm font-bold text-gray-800 dark:text-white group-hover:text-indigo-600 transition-colors">{user}</p>
+                        <p className="text-xs text-gray-400">تسجيل خروج</p>
+                     </div>
+                     <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg border-2 border-white dark:border-slate-600">
+                        {user.charAt(0).toUpperCase()}
+                     </div>
+                  </div>
+               </div>
+            </header>
+
+            {/* Stats Bar */}
+            <div className="px-6 py-6 pb-2 shrink-0">
+               <div className="flex flex-wrap gap-4">
+                  <StatCard icon={Users} label="إجمالي المرشحين" value={stats.total} colorClass="text-blue-600 dark:text-blue-400" iconBg="bg-blue-100 dark:bg-blue-900/20" />
+                  <StatCard icon={Calendar} label="مقابلات نشطة" value={stats.interviews} colorClass="text-purple-600 dark:text-purple-400" iconBg="bg-purple-100 dark:bg-purple-900/20" />
+                  <StatCard icon={CheckCircle} label="عروض معلقة" value={stats.offers} colorClass="text-green-600 dark:text-green-400" iconBg="bg-green-100 dark:bg-green-900/20" />
+               </div>
+            </div>
+
+            {/* Kanban Board */}
+            <div className="flex-1 overflow-x-auto overflow-y-hidden p-6">
+               <div className="flex gap-6 h-full min-w-[1000px]">
+                  {COLUMNS.map(col => {
+                     const colCandidates = filtered.filter(c => c.status === col.id);
+                     return (
+                        <div 
+                           key={col.id} 
+                           className="flex-1 flex flex-col min-w-[280px] h-full"
+                           onDragOver={(e) => e.preventDefault()}
+                           onDrop={(e) => onDrop(e, col.id)}
+                        >
+                           {/* Column Header */}
+                           <div className={`flex items-center justify-between p-3 rounded-t-xl border-t border-x ${col.color}`}>
+                              <h3 className="font-bold text-gray-700 dark:text-gray-200 text-sm">{col.title}</h3>
+                              <span className="bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md text-xs font-bold shadow-sm text-gray-500 dark:text-gray-300">
+                                 {colCandidates.length}
+                              </span>
+                           </div>
+                           
+                           {/* Column Body */}
+                           <div className={`flex-1 ${col.color.split(' ')[0]} bg-opacity-30 dark:bg-opacity-10 border-x border-b ${col.color.split(' ')[2]} dark:border-slate-800 rounded-b-xl p-3 overflow-y-auto custom-scrollbar`}>
+                              {colCandidates.map(c => (
+                                 <CandidateCard 
+                                    key={c.id} 
+                                    candidate={c} 
+                                    onDragStart={onDragStart}
+                                    onEdit={(cand) => { setEditingCandidate(cand); setIsModalOpen(true); }}
+                                    onNextStage={moveNextStage}
+                                 />
+                              ))}
+                              {colCandidates.length === 0 && (
+                                 <div className="h-32 border-2 border-dashed border-gray-200 dark:border-slate-700 rounded-xl flex flex-col items-center justify-center text-gray-400 dark:text-slate-600 text-xs gap-2">
+                                    <Users size={24} className="opacity-20" />
+                                    <span>لا يوجد مرشحين</span>
+                                 </div>
+                              )}
+                           </div>
+                        </div>
+                     );
+                  })}
+               </div>
+            </div>
+
+            {/* Add/Edit Modal */}
+            <Modal 
+               isOpen={isModalOpen} 
+               onClose={() => { setIsModalOpen(false); setEditingCandidate(null); }}
+               title={editingCandidate ? 'تعديل بيانات المرشح' : 'إضافة مرشح جديد'}
+            >
+               <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  
+                  {/* Personal Info */}
+                  <div className="col-span-2 pb-2 border-b border-gray-100 dark:border-slate-700 mb-2">
+                     <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                        <Users size={16} /> المعلومات الشخصية
+                     </h3>
+                  </div>
+
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">الاسم الكامل</label>
+                     <input name="name" defaultValue={editingCandidate?.name} required placeholder="مثال: أحمد محمد" className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                  </div>
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">المسمى الوظيفي</label>
+                     <input name="role" defaultValue={editingCandidate?.role} required placeholder="مثال: مصمم جرافيك" className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                  </div>
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">البريد الإلكتروني</label>
+                     <input name="email" type="email" defaultValue={editingCandidate?.email} placeholder="example@mail.com" className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                  </div>
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">رقم الهاتف</label>
+                     <input name="phone" type="tel" defaultValue={editingCandidate?.phone} placeholder="01xxxxxxxxx" className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                  </div>
+
+                  {/* Professional Info */}
+                  <div className="col-span-2 pb-2 border-b border-gray-100 dark:border-slate-700 mb-2 mt-4">
+                     <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                        <Briefcase size={16} /> التقييم والخبرة
+                     </h3>
+                  </div>
+
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">سنوات الخبرة</label>
+                     <input name="experience" defaultValue={editingCandidate?.experience} placeholder="مثال: 3 سنوات" className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                  </div>
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">التقييم (0-100)</label>
+                     <input name="score" type="number" min="0" max="100" defaultValue={editingCandidate?.score} className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                  </div>
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">أولوية التوظيف</label>
+                     <select name="priority" defaultValue={editingCandidate?.priority || 'normal'} className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                        <option value="urgent">عاجل (High)</option>
+                        <option value="medium">متوسط (Medium)</option>
+                        <option value="normal">عادي (Normal)</option>
+                     </select>
+                  </div>
+                  <div className="space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">المرحلة الحالية</label>
+                     <select name="status" defaultValue={editingCandidate?.status || 'applied'} className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                        {COLUMNS.map(col => <option key={col.id} value={col.id}>{col.title}</option>)}
+                     </select>
+                  </div>
+
+                  <div className="col-span-2 space-y-1">
+                     <label className="text-xs font-bold text-gray-600 dark:text-gray-400">ملاحظات إضافية</label>
+                     <textarea name="notes" defaultValue={editingCandidate?.notes} rows="3" className="w-full px-4 py-2 border dark:border-slate-600 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm resize-none"></textarea>
+                  </div>
+
+                  <div className="col-span-2 pt-4 flex gap-3">
+                     {editingCandidate && (
+                        <button type="button" onClick={handleDelete} className="px-4 py-2.5 bg-red-50 text-red-600 border border-red-200 dark:bg-red-900/20 dark:border-red-800 dark:text-red-400 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/40 font-bold transition-colors">
+                           <Trash2 size={18} />
+                        </button>
+                     )}
+                     <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-2.5 border border-gray-300 dark:border-slate-600 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700 font-bold transition-colors">إلغاء</button>
+                     <button type="submit" className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-200 dark:shadow-none font-bold transition-transform active:scale-95">حفظ البيانات</button>
+                  </div>
+               </form>
+            </Modal>
+
+            {/* Settings Modal */}
+            <SettingsModal 
+               isOpen={isSettingsOpen} 
+               onClose={() => setIsSettingsOpen(false)} 
+               onBackup={handleBackup}
+               onRestore={handleRestore}
+               companyName={companyName}
+               setCompanyName={setCompanyName}
+            />
+         </div>
+      );
+    };
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
