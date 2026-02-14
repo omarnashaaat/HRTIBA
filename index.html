@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HR tiba | التوظيف</title>
+  <title>Omar Hiring</title>
   <link rel="icon" href="https://fav.farm/💼" />
   
   <!-- Tailwind CSS -->
@@ -61,7 +61,8 @@
   "imports": {
     "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
     "react": "https://aistudiocdn.com/react@^19.2.1",
-    "react/": "https://aistudiocdn.com/react@^19.2.1/"
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
   }
 }
 </script>
@@ -311,7 +312,7 @@
       const [isModalOpen, setIsModalOpen] = useState(false);
       const [isSettingsOpen, setIsSettingsOpen] = useState(false);
       const [editingCandidate, setEditingCandidate] = useState(null);
-      const [companyName, setCompanyName] = useState(() => localStorage.getItem('company_name') || 'HR tiba');
+      const [companyName, setCompanyName] = useState(() => localStorage.getItem('company_name') || 'Omar Hiring');
       const [darkMode, setDarkMode] = useState(() => {
          return localStorage.getItem('theme') === 'dark' || 
                 (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
